@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # end
 
 ## Project setup
@@ -22,3 +23,7 @@ npm run lint
 
 ### Customize configuration
 See [Configuration Reference](https://cli.vuejs.org/config/).
+=======
+# Vue_Project
+My_Vue_to_do_list
+>>>>>>> 7a5342122437f2711e2be6a3d3e50aaf734eacd6

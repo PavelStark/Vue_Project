@@ -19,9 +19,9 @@
       <div class="taskItems">
         <ul>
           <task-item
-            v-bind:task="task"
-            v-for="(task, index) in tasks"
+            v-for="(task, index) in localTasks"
             :key="task.id"
+            :task="task"
             @remove="removeTask(index)"
             @complete="completeTask(task)"
           ></task-item>
@@ -45,47 +45,49 @@ import TaskItem from "./Task-item";
 
 export default {
   name: "Task",
-  props: ['tasks'],
-  components: {
-    TaskItem,
-  },
+  props: ["tasks"],
+  components: { TaskItem },
   data() {
     return {
       newTask: "",
+      localTasks: JSON.parse(JSON.stringify(this.tasks)), // Kopie
     };
   },
   computed: {
     incomplete() {
-      return this.tasks.filter(this.inProgress).length;
+      return this.localTasks.filter((t) => !t.completed).length;
     },
   },
   methods: {
+    emitUpdate() {
+      this.$emit("update-tasks", this.localTasks);
+    },
     addTask() {
       if (this.newTask) {
-        this.tasks.push({
+        this.localTasks.push({
+          id: Date.now(),
           title: this.newTask,
           completed: false,
         });
         this.newTask = "";
+        this.emitUpdate();
       }
     },
-    inProgress(task) {
-      return !this.isCompleted(task);
-    },
-    isCompleted(task) {
-      return task.completed;
-    },
     clearCompleted() {
-      this.tasks = this.tasks.filter(this.inProgress);
+      this.localTasks = this.localTasks.filter((t) => !t.completed);
+      this.emitUpdate();
     },
     clearAll() {
-      this.tasks = [];
+      this.localTasks = [];
+      this.emitUpdate();
     },
     completeTask(task) {
       task.completed = !task.completed;
+      this.emitUpdate();
     },
     removeTask(index) {
-      this.tasks.splice(index, 1);
+      this.localTasks.splice(index, 1);
+      this.emitUpdate();
     },
   },
 };
